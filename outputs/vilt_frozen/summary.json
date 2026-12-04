@@ -1,0 +1,31 @@
+{
+  "exp": "vilt_frozen",
+  "model": "dandelin/vilt-b32-mlm",
+  "modality": "multimodal",
+  "backbone": "frozen",
+  "trainable_params": 769,
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "per_seed": [
+    {
+      "seed": 0,
+      "val_auroc": 0.6530559999999999,
+      "best_epoch": 19
+    },
+    {
+      "seed": 1,
+      "val_auroc": 0.64576,
+      "best_epoch": 14
+    },
+    {
+      "seed": 2,
+      "val_auroc": 0.6503680000000001,
+      "best_epoch": 22
+    }
+  ],
+  "val_auroc_mean": 0.649728,
+  "val_auroc_std": 0.003012762187760546
+}

@@ -10,11 +10,12 @@ Image & \texttt{clip-vit-base-patch32} & 513 & 0.644 $\pm$ 0.001 & -- \\
 Text & \texttt{all-mpnet-base-v2} & 769 & \textbf{0.636 $\pm$ 0.002} & -- \\
 Text & \texttt{embeddinggemma-2} & 769 & 0.629 $\pm$ 0.003 & -- \\
 \midrule
-Multimodal & gated + OP ($\lambda$=0.1) & 4,728,834 & \textbf{0.753 $\pm$ 0.005} & +0.054 \\
-Multimodal & gated ($\lambda$=0) & 4,728,834 & 0.749 $\pm$ 0.002 & +0.050 \\
-Multimodal & linear ($\lambda$=0) & 1,581,060 & 0.743 $\pm$ 0.001 & +0.044 \\
+Multimodal & FOP gated + OP ($\lambda$=0.1) & 4,728,834 & \textbf{0.753 $\pm$ 0.005} & +0.054 \\
+Multimodal & FOP gated ($\lambda$=0) & 4,728,834 & 0.749 $\pm$ 0.002 & +0.050 \\
+Multimodal & FOP linear ($\lambda$=0) & 1,581,060 & 0.743 $\pm$ 0.001 & +0.044 \\
+Multimodal & ViLT frozen & 769 & 0.650 $\pm$ 0.003 & -0.049 \\
 \bottomrule
 \end{tabular}
-\caption{Validation AUROC (mean $\pm$ std over 3 seeds). Image and text rows are the Assignment 1 baselines (linear probes); multimodal rows use EmbeddingGemma~2 (image) and all-mpnet-base-v2 (text). $\Delta$ is the absolute AUROC gain over the best unimodal mean. Best run per modality in bold.}
+\caption{Validation AUROC (mean $\pm$ std over 3 seeds). Image and text rows are the Assignment 1 baselines (linear probes); FOP rows use EmbeddingGemma~2 (image) and all-mpnet-base-v2 (text) with frozen encoders; ViLT rows use \texttt{vilt-b32-mlm}. $\Delta$ is the absolute AUROC gain over the best unimodal mean. Best run per modality in bold.}
 \label{tab:results}
 \end{table}

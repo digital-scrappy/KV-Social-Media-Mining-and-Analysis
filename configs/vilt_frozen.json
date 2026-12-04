@@ -1,0 +1,15 @@
+{
+  "EXP_NAME": "vilt_frozen",
+  "DATA_DIR": "data/",
+  "OUTPUT_DIR": "outputs/vilt_frozen",
+  "FREEZE_BACKBONE": true,
+  "DROPOUT": 0.1,
+  "LR_HEAD": 0.001,
+  "WEIGHT_DECAY": 0.01,
+  "BATCH_SIZE": 64,
+  "EPOCHS": 100,
+  "PATIENCE": 10,
+  "SEEDS": [0, 1, 2],
+  "NUM_WORKERS": 2,
+  "AMP": false
+}

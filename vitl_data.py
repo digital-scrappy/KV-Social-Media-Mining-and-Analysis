@@ -33,23 +33,30 @@ class ViltMemeDataset(Dataset):
         }
 
 
-def make_collate_fn(processor, max_length: int):
+class ViltCollator:
     """Builds the batch with the processor: padding to the longest caption in the batch,
     truncation at max_length tokens (special tokens included). Keeps all five tensors
     (input_ids, token_type_ids, attention_mask, pixel_values, pixel_mask).
 
     Returns {"inputs": ..., "labels": float [B], "ids": list}; the model is called as
     model(**batch["inputs"]).
+
+    A class defined at module level (not a function defined inside a function), because
+    DataLoader workers must pickle the collate function (needed on macOS and Windows).
     """
 
-    def collate(items: list) -> dict:
-        inputs = processor(
+    def __init__(self, processor, max_length: int):
+        self.processor = processor
+        self.max_length = max_length
+
+    def __call__(self, items: list) -> dict:
+        inputs = self.processor(
             images=[it["image"] for it in items],
             text=[it["text"] for it in items],
             return_tensors="pt",
             padding=True,
             truncation=True,
-            max_length=max_length,
+            max_length=self.max_length,
         )
         return {
             "inputs": inputs,
@@ -57,7 +64,9 @@ def make_collate_fn(processor, max_length: int):
             "ids": [it["id"] for it in items],
         }
 
-    return collate
+
+def make_collate_fn(processor, max_length: int):
+    return ViltCollator(processor, max_length)
 
 
 def get_vilt_dataloaders(

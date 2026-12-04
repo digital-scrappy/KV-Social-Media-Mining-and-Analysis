@@ -32,6 +32,7 @@ def load_runs(outputs_dir, ddof):
                 "model": s["model"],
                 "modality": s["modality"],
                 "fusion": s.get("fusion"),
+                "backbone": s.get("backbone"),  # ViLT runs: "frozen" / "fine-tuned"
                 "lambda_op": s.get("lambda_op"),
                 # Assignment 1 probes are nn.Linear(emb_dim, 1): emb_dim weights + 1 bias
                 "params": s.get("trainable_params") or (s["emb_dim"] + 1 if "emb_dim" in s else None),
@@ -48,10 +49,12 @@ def display_name(r):
     """Encoder basename, or encoder pair + fusion/lambda for multimodal rows."""
     if r["modality"] != "multimodal":
         return r["model"].split("/")[-1]
+    if r["backbone"]:
+        return f"ViLT {r['backbone']}"
     lam = r["lambda_op"]
     if r["fusion"] == "gated" and lam > 0:
-        return f"gated + OP ($\\lambda$={lam:g})"
-    return f"{r['fusion']} ($\\lambda$={lam:g})"
+        return f"FOP gated + OP ($\\lambda$={lam:g})"
+    return f"FOP {r['fusion']} ($\\lambda$={lam:g})"
 
 
 def build_table(runs, digits):
@@ -91,8 +94,9 @@ def build_table(runs, digits):
         "\\bottomrule",
         "\\end{tabular}",
         f"\\caption{{Validation AUROC (mean $\\pm$ std over {seeds_txt} seeds). Image and "
-        "text rows are the Assignment 1 baselines (linear probes); multimodal rows use "
-        "EmbeddingGemma~2 (image) and all-mpnet-base-v2 (text). $\\Delta$ is the absolute "
+        "text rows are the Assignment 1 baselines (linear probes); FOP rows use "
+        "EmbeddingGemma~2 (image) and all-mpnet-base-v2 (text) with frozen encoders; ViLT rows use "
+        "\\texttt{vilt-b32-mlm}. $\\Delta$ is the absolute "
         "AUROC gain over the best unimodal mean. Best run per modality in bold.}",
         "\\label{tab:results}",
         "\\end{table}",
