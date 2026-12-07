@@ -40,6 +40,8 @@ def load_runs(outputs_dir, ddof):
                 "mean": float(np.mean(vals)),
                 "std": float(np.std(vals, ddof=ddof)),
                 "n_seeds": len(vals),
+                "vals": vals,
+                "seeds": s["seeds"],
             }
         )
     return runs
@@ -104,6 +106,42 @@ def build_table(runs, digits):
     return "\n".join(lines)
 
 
+def build_per_seed_table(runs, digits):
+    """Second table: validation AUROC of every run for every seed, plus mean +/- std."""
+    seeds = runs[0]["seeds"]
+    order = {"image": 0, "text": 1, "multimodal": 2}
+    runs = sorted(runs, key=lambda r: (order[r["modality"]], -r["mean"]))
+    cols = "l" + "c" * len(seeds) + "c"
+    header = " & ".join(f"Seed {sd}" for sd in seeds)
+    lines = [
+        "\\begin{table}[t]",
+        "\\centering",
+        f"\\begin{{tabular}}{{{cols}}}",
+        "\\toprule",
+        f"Model & {header} & Mean $\\pm$ std \\\\",
+        "\\midrule",
+    ]
+    previous = None
+    for r in runs:
+        if previous is not None and r["modality"] != previous:
+            lines.append("\\midrule")
+        previous = r["modality"]
+        name = r["modality"].capitalize() + ", " + display_name(r)
+        if r["modality"] != "multimodal":
+            name = r["modality"].capitalize() + ", \\texttt{" + latex_escape(display_name(r)) + "}"
+        vals = " & ".join(f"{v:.{digits}f}" for v in r["vals"])
+        lines.append(f"{name} & {vals} & {r['mean']:.{digits}f} $\\pm$ {r['std']:.{digits}f} \\\\")
+    lines += [
+        "\\bottomrule",
+        "\\end{tabular}",
+        "\\caption{Validation AUROC of each run for each random seed. The last column is the "
+        "mean $\\pm$ std over seeds, as in Table~\\ref{tab:results}.}",
+        "\\label{tab:per-seed}",
+        "\\end{table}",
+    ]
+    return "\n".join(lines)
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description="LaTeX results table from summary.json files")
     ap.add_argument("--outputs", default="outputs", help="folder with one subfolder per experiment")
@@ -115,4 +153,9 @@ if __name__ == "__main__":
     table = build_table(load_runs(args.outputs, args.ddof), args.digits)
     print(table)
     Path(args.out).write_text(table + "\n")
+    runs = load_runs(args.outputs, args.ddof)
+    per_seed = build_per_seed_table(runs, args.digits)
+    Path(args.out).with_name("results_per_seed.tex").write_text(per_seed + "\n")
+    print("\n" + per_seed)
+    print("\n% written to results_per_seed.tex")
     print(f"\n% written to {args.out}")

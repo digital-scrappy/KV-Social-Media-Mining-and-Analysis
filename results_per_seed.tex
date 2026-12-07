@@ -1,0 +1,22 @@
+\begin{table}[t]
+\centering
+\begin{tabular}{lcccc}
+\toprule
+Model & Seed 0 & Seed 1 & Seed 2 & Mean $\pm$ std \\
+\midrule
+Image, \texttt{embeddinggemma-2} & 0.706 & 0.697 & 0.694 & 0.699 $\pm$ 0.005 \\
+Image, \texttt{clip-vit-base-patch32} & 0.644 & 0.645 & 0.642 & 0.644 $\pm$ 0.001 \\
+\midrule
+Text, \texttt{all-mpnet-base-v2} & 0.636 & 0.633 & 0.639 & 0.636 $\pm$ 0.002 \\
+Text, \texttt{embeddinggemma-2} & 0.628 & 0.627 & 0.633 & 0.629 $\pm$ 0.003 \\
+\midrule
+Multimodal, FOP gated + OP ($\lambda$=0.1) & 0.757 & 0.756 & 0.746 & 0.753 $\pm$ 0.005 \\
+Multimodal, FOP gated ($\lambda$=0) & 0.751 & 0.748 & 0.747 & 0.749 $\pm$ 0.002 \\
+Multimodal, FOP linear ($\lambda$=0) & 0.745 & 0.742 & 0.743 & 0.743 $\pm$ 0.001 \\
+Multimodal, ViLT fine-tuned & 0.700 & 0.704 & 0.714 & 0.706 $\pm$ 0.006 \\
+Multimodal, ViLT frozen & 0.653 & 0.646 & 0.650 & 0.650 $\pm$ 0.003 \\
+\bottomrule
+\end{tabular}
+\caption{Validation AUROC of each run for each random seed. The last column is the mean $\pm$ std over seeds, as in Table~\ref{tab:results}.}
+\label{tab:per-seed}
+\end{table}
